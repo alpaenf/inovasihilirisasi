@@ -25,6 +25,7 @@ import {
   ExternalLink,
   X,
   ChevronRight,
+  ChevronDown,
   User,
   Eye,
   Check,
@@ -68,8 +69,10 @@ onUnmounted(() => {
   }
 });
 
-// Gallery Filter & Modal
+// Gallery Filter, Pagination & Modal
 const selectedGalleryTag = ref('all');
+const allPerProgramLimit = ref(3);
+const categoryVisibleLimit = ref(12);
 const activeGalleryModal = ref(null);
 
 const galleryCategories = computed(() => {
@@ -82,11 +85,44 @@ const getCategoryLabel = (tag) => {
   return tag;
 };
 
+const selectGalleryTag = (tag) => {
+  selectedGalleryTag.value = tag;
+  allPerProgramLimit.value = 3;
+  categoryVisibleLimit.value = 12;
+};
+
+const totalMatchingGallery = computed(() => {
+  const items = props.gallery || [];
+  if (selectedGalleryTag.value === 'all') return items.length;
+  return items.filter((g) => g.tag === selectedGalleryTag.value).length;
+});
+
 const filteredGallery = computed(() => {
   const items = props.gallery || [];
-  if (selectedGalleryTag.value === 'all') return items;
-  return items.filter((g) => g.tag === selectedGalleryTag.value);
+  if (selectedGalleryTag.value === 'all') {
+    const countsByTag = {};
+    return items.filter((item) => {
+      const key = item.tag || 'UMUM';
+      countsByTag[key] = (countsByTag[key] || 0) + 1;
+      return countsByTag[key] <= allPerProgramLimit.value;
+    });
+  }
+  return items
+    .filter((g) => g.tag === selectedGalleryTag.value)
+    .slice(0, categoryVisibleLimit.value);
 });
+
+const remainingGalleryCount = computed(() => {
+  return Math.max(0, totalMatchingGallery.value - filteredGallery.value.length);
+});
+
+const loadMoreGallery = () => {
+  if (selectedGalleryTag.value === 'all') {
+    allPerProgramLimit.value += 3;
+  } else {
+    categoryVisibleLimit.value += 12;
+  }
+};
 
 const openGalleryModal = (item) => {
   activeGalleryModal.value = item;
@@ -417,7 +453,7 @@ const jsonLd = {
             v-for="tag in galleryCategories"
             :key="tag"
             type="button"
-            @click="selectedGalleryTag = tag"
+            @click="selectGalleryTag(tag)"
             class="inline-flex items-center justify-center px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 select-none shadow-2xs"
             :class="selectedGalleryTag === tag
               ? 'bg-[#14532D] text-white shadow-md shadow-emerald-950/20 ring-2 ring-[#22C55E]/40'
@@ -431,7 +467,7 @@ const jsonLd = {
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
           <div
             v-for="(item, idx) in filteredGallery"
-            :key="item.id"
+            :key="`${selectedGalleryTag}-${item.id || idx}`"
             @click="openGalleryModal(item)"
             v-reveal="{ variant: 'scale', delay: (idx % 4) * 75 }"
             class="group relative aspect-4/3 rounded-xl sm:rounded-2xl md:rounded-3xl overflow-hidden bg-[#E5EAE5] border border-[#E5EAE5] hover:border-[#22C55E] shadow-2xs hover:shadow-xl transition-all duration-300 cursor-pointer"
@@ -451,6 +487,18 @@ const jsonLd = {
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Muat Lainnya -->
+        <div v-if="remainingGalleryCount > 0" class="mt-8 sm:mt-10 flex justify-center">
+          <button
+            type="button"
+            @click="loadMoreGallery"
+            class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold text-[#14532D] bg-white border border-[#E5EAE5] hover:border-[#22C55E] hover:bg-[#F7FAF7] shadow-2xs transition-all duration-200 min-h-[44px] active:scale-98"
+          >
+            <span>Muat Lainnya</span>
+            <ChevronDown class="w-4 h-4 text-[#22C55E]" />
+          </button>
         </div>
       </div>
     </section>
