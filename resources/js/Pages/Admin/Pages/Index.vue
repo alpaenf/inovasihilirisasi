@@ -80,6 +80,8 @@ const galleryProgramOptions = [
   'AJAKAN INDUSTRI',
 ];
 
+const selectedGalleryFilter = ref('all');
+
 const galleryForm = useForm({
   section_key: 'gallery',
   items: JSON.parse(JSON.stringify(props.homeGallery || [])).map((item, idx) => ({
@@ -89,10 +91,29 @@ const galleryForm = useForm({
   })),
 });
 
+const galleryFilterCategories = computed(() => {
+  const extras = galleryForm.items
+    .map((item) => item.tag)
+    .filter((tag) => tag && !galleryProgramOptions.includes(tag));
+  return [...galleryProgramOptions, ...Array.from(new Set(extras))];
+});
+
+const filteredGalleryItems = computed(() => {
+  if (selectedGalleryFilter.value === 'all') {
+    return galleryForm.items;
+  }
+  return galleryForm.items.filter((item) => item.tag === selectedGalleryFilter.value);
+});
+
+const getGalleryCountByTag = (tag) => {
+  return galleryForm.items.filter((item) => item.tag === tag).length;
+};
+
 const addGalleryItem = () => {
+  const defaultTag = selectedGalleryFilter.value !== 'all' ? selectedGalleryFilter.value : 'SINERGI';
   galleryForm.items.unshift({
     id: `gal_${Date.now()}`,
-    tag: 'SINERGI',
+    tag: defaultTag,
     image: '',
   });
 };
@@ -430,48 +451,85 @@ const submitOrganization = () => {
         <!-- 1.A: GALERI KEGIATAN -->
         <div v-show="activeHomeTab === 'gallery'" class="space-y-6">
           <form @submit.prevent="submitGallery" class="space-y-6">
-            <!-- Header Card -->
-            <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAE5] shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-              <div>
-                <h3 class="text-base sm:text-lg font-bold text-[#14532D] flex items-center gap-2">
-                  <ImageIcon class="w-5 h-5 text-[#22C55E] shrink-0" />
-                  <span>Galeri Dokumentasi & Kegiatan Lapangan</span>
-                </h3>
-                <p class="text-xs text-[#647067] mt-1 leading-relaxed max-w-2xl">
-                  Unggah foto dokumentasi kegiatan hilirisasi, uji coba prototipe, expo riset, dan pendampingan UMKM. Foto otomatis dikompresi ke format WebP ringan dan tajam.
-                </p>
+            <!-- Header Card + Filter Kategori -->
+            <div class="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAE5] shadow-xs space-y-4">
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                <div>
+                  <h3 class="text-base sm:text-lg font-bold text-[#14532D] flex items-center gap-2">
+                    <ImageIcon class="w-5 h-5 text-[#22C55E] shrink-0" />
+                    <span>Galeri Dokumentasi & Kegiatan Lapangan</span>
+                  </h3>
+                  <p class="text-xs text-[#647067] mt-1 leading-relaxed max-w-2xl">
+                    Unggah foto dokumentasi kegiatan hilirisasi, uji coba prototipe, expo riset, dan pendampingan UMKM. Foto otomatis dikompresi ke format WebP ringan dan tajam.
+                  </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
+                  <button
+                    type="button"
+                    @click="addGalleryItem"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#DCFCE7] text-[#14532D] hover:bg-[#DCFCE7]/80 transition-all w-full sm:w-auto min-h-[44px] active:scale-98"
+                  >
+                    <Plus class="w-4 h-4" />
+                    <span>Tambah Foto Galeri</span>
+                  </button>
+
+                  <button
+                    type="submit"
+                    :disabled="galleryForm.processing"
+                    class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#14532D] text-white hover:bg-[#14532D]/90 shadow-sm transition-all w-full sm:w-auto min-h-[44px] active:scale-98 disabled:opacity-50"
+                  >
+                    <Save class="w-4 h-4" />
+                    <span>{{ galleryForm.processing ? 'Menyimpan...' : 'Simpan Galeri' }}</span>
+                  </button>
+                </div>
               </div>
 
-              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
+              <!-- Filter Kategori Program -->
+              <div class="pt-3 border-t border-[#E5EAE5] flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  @click="addGalleryItem"
-                  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#DCFCE7] text-[#14532D] hover:bg-[#DCFCE7]/80 transition-all w-full sm:w-auto min-h-[44px] active:scale-98"
+                  @click="selectedGalleryFilter = 'all'"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap min-h-[38px] flex items-center gap-1.5 touch-manipulation"
+                  :class="selectedGalleryFilter === 'all'
+                    ? 'bg-[#14532D] text-white shadow-xs'
+                    : 'bg-[#F7FAF7] text-[#647067] hover:bg-emerald-50 hover:text-[#14532D] border border-[#E5EAE5]'"
                 >
-                  <Plus class="w-4 h-4" />
-                  <span>Tambah Foto Galeri</span>
+                  <span>Semua Foto</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px]" :class="selectedGalleryFilter === 'all' ? 'bg-white/20 text-white font-extrabold' : 'bg-[#E5EAE5] text-[#17231C]'">
+                    {{ galleryForm.items.length }}
+                  </span>
                 </button>
 
                 <button
-                  type="submit"
-                  :disabled="galleryForm.processing"
-                  class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#14532D] text-white hover:bg-[#14532D]/90 shadow-sm transition-all w-full sm:w-auto min-h-[44px] active:scale-98 disabled:opacity-50"
+                  v-for="tag in galleryFilterCategories"
+                  :key="tag"
+                  type="button"
+                  @click="selectedGalleryFilter = tag"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap min-h-[38px] flex items-center gap-1.5 touch-manipulation"
+                  :class="selectedGalleryFilter === tag
+                    ? 'bg-[#14532D] text-white shadow-xs'
+                    : 'bg-[#F7FAF7] text-[#647067] hover:bg-emerald-50 hover:text-[#14532D] border border-[#E5EAE5]'"
                 >
-                  <Save class="w-4 h-4" />
-                  <span>{{ galleryForm.processing ? 'Menyimpan...' : 'Simpan Galeri' }}</span>
+                  <span>{{ tag }}</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px]" :class="selectedGalleryFilter === tag ? 'bg-white/20 text-white font-extrabold' : 'bg-[#E5EAE5] text-[#17231C]'">
+                    {{ getGalleryCountByTag(tag) }}
+                  </span>
                 </button>
               </div>
             </div>
 
             <!-- Empty State -->
             <div
-              v-if="galleryForm.items.length === 0"
+              v-if="filteredGalleryItems.length === 0"
               class="p-8 text-center bg-white rounded-2xl border border-dashed border-[#E5EAE5] space-y-3"
             >
               <ImageIcon class="w-10 h-10 text-[#647067]/40 mx-auto" />
-              <h4 class="text-sm font-bold text-[#14532D]">Belum Ada Foto di Galeri</h4>
+              <h4 class="text-sm font-bold text-[#14532D]">
+                {{ selectedGalleryFilter === 'all' ? 'Belum Ada Foto di Galeri' : `Belum Ada Foto di Kategori ${selectedGalleryFilter}` }}
+              </h4>
               <p class="text-xs text-[#647067] max-w-sm mx-auto">
-                Klik tombol di bawah untuk menambahkan dokumentasi foto kegiatan pertama Anda.
+                {{ selectedGalleryFilter === 'all' ? 'Klik tombol di bawah untuk menambahkan dokumentasi foto kegiatan pertama Anda.' : `Klik tombol di bawah untuk menambahkan foto kegiatan program ${selectedGalleryFilter}.` }}
               </p>
               <button
                 type="button"
@@ -486,19 +544,19 @@ const submitOrganization = () => {
             <!-- Grid of Gallery Items -->
             <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               <div
-                v-for="(item, idx) in galleryForm.items"
+                v-for="(item, idx) in filteredGalleryItems"
                 :key="item.id || idx"
                 class="bg-white p-4 sm:p-5 rounded-2xl border border-[#E5EAE5] hover:border-[#22C55E]/40 shadow-xs transition-all relative flex flex-col justify-between space-y-4"
               >
                 <div class="space-y-4">
                   <div class="flex items-center justify-between gap-3">
                     <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#F7FAF7] text-[#14532D] border border-[#E5EAE5]">
-                      Dokumentasi #{{ idx + 1 }}
+                      Dokumentasi #{{ galleryForm.items.indexOf(item) + 1 }}
                     </span>
 
                     <button
                       type="button"
-                      @click="removeGalleryItem(idx)"
+                      @click="removeGalleryItem(galleryForm.items.indexOf(item))"
                       class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center"
                       title="Hapus item galeri ini"
                     >
