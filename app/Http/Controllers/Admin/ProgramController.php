@@ -30,8 +30,22 @@ class ProgramController extends Controller
         ]);
     }
 
+    private function normalizeSocialUrls(Request $request): void
+    {
+        foreach (['youtube_url', 'instagram_url'] as $field) {
+            $val = trim((string) $request->input($field, ''));
+            if ($val === '') {
+                $request->merge([$field => null]);
+            } elseif (!preg_match('#^https?://#i', $val)) {
+                $request->merge([$field => 'https://' . $val]);
+            }
+        }
+    }
+
     public function store(Request $request): RedirectResponse
     {
+        $this->normalizeSocialUrls($request);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'full_name' => ['nullable', 'string'],
@@ -43,6 +57,8 @@ class ProgramController extends Controller
             'commodities' => ['nullable', 'array'],
             'focus_activities' => ['nullable', 'array'],
             'student_needs' => ['nullable', 'array'],
+            'youtube_url' => ['nullable', 'url', 'max:255'],
+            'instagram_url' => ['nullable', 'url', 'max:255'],
             'status' => ['required', 'in:draft,published'],
             'sort_order' => ['integer', 'min:0'],
         ]);
@@ -71,6 +87,8 @@ class ProgramController extends Controller
 
     public function update(Request $request, Program $program): RedirectResponse
     {
+        $this->normalizeSocialUrls($request);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'full_name' => ['nullable', 'string'],
@@ -82,6 +100,8 @@ class ProgramController extends Controller
             'commodities' => ['nullable', 'array'],
             'focus_activities' => ['nullable', 'array'],
             'student_needs' => ['nullable', 'array'],
+            'youtube_url' => ['nullable', 'url', 'max:255'],
+            'instagram_url' => ['nullable', 'url', 'max:255'],
             'status' => ['required', 'in:draft,published'],
             'sort_order' => ['integer', 'min:0'],
         ]);

@@ -230,6 +230,40 @@ const getIcon = (slug) => {
                     Aktif
                   </span>
                 </div>
+
+                <!-- Media Sosial Program -->
+                <div v-if="program.youtube_url || program.instagram_url" class="py-2 border-b border-[#E5EAE5] space-y-2">
+                  <span class="text-xs text-[#647067] block">Media Sosial Program:</span>
+                  <div class="flex flex-wrap gap-2">
+                    <a
+                      v-if="program.youtube_url"
+                      :href="program.youtube_url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E5EAE5] hover:border-red-200 hover:bg-red-50 text-xs font-bold text-[#14532D] hover:text-red-600 transition-colors"
+                    >
+                      <svg class="w-4 h-4 text-red-600 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                      </svg>
+                      <span>YouTube</span>
+                    </a>
+
+                    <a
+                      v-if="program.instagram_url"
+                      :href="program.instagram_url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E5EAE5] hover:border-pink-200 hover:bg-pink-50 text-xs font-bold text-[#14532D] hover:text-pink-600 transition-colors"
+                    >
+                      <svg class="w-4 h-4 text-pink-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                      </svg>
+                      <span>Instagram</span>
+                    </a>
+                  </div>
+                </div>
               </div>
 
               <div class="pt-3">

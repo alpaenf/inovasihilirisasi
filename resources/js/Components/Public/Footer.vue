@@ -102,10 +102,22 @@ import { Cpu, Mail, MapPin, Phone, ArrowUpRight } from 'lucide-vue-next';
       </div>
 
       <!-- Bottom Bar -->
-      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-emerald-100/60 gap-4">
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-emerald-100/60 gap-3 text-center sm:text-left">
         <p>© 2026 Inovasi Hilirisasi Universitas Jenderal Soedirman. Hak Cipta Dilindungi.</p>
-        <p class="flex items-center gap-2">
+        <p class="flex flex-wrap items-center justify-center sm:justify-end gap-x-2 gap-y-1">
           <span>Pusat Koordinasi Pengembangan dan Penerapan Teknologi</span>
+          <span class="hidden sm:inline text-emerald-100/30">•</span>
+          <span>
+            Dikembangkan oleh
+            <a
+              href="https://www.techsoe.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-semibold text-emerald-200 hover:text-white underline underline-offset-2 transition-colors"
+            >
+              techsoe.com
+            </a>
+          </span>
         </p>
       </div>
     </div>

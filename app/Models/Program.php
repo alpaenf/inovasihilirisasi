@@ -25,6 +25,8 @@ class Program extends Model
         'student_needs',
         'logo',
         'banner',
+        'youtube_url',
+        'instagram_url',
         'status',
         'sort_order',
     ];

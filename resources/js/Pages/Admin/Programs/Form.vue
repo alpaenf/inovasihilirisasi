@@ -14,6 +14,8 @@ const form = useForm({
   code: props.program?.code || '',
   short_description: props.program?.short_description || '',
   description: props.program?.description || '',
+  youtube_url: props.program?.youtube_url || '',
+  instagram_url: props.program?.instagram_url || '',
   status: props.program?.status || 'published',
   sort_order: props.program?.sort_order ?? 0,
 });
@@ -87,7 +89,38 @@ const submit = () => {
             <p v-if="form.errors.description" class="mt-1 text-xs text-red-600">{{ form.errors.description }}</p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+          <div class="pt-2 border-t border-[#E5EAE5]/70 space-y-4">
+            <div>
+              <h3 class="text-xs font-extrabold text-[#14532D] uppercase tracking-wider">Media Sosial Program (Opsional)</h3>
+              <p class="text-xs text-[#647067] mt-0.5">Tambahkan tautan kanal YouTube atau akun Instagram resmi milik program ini.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label class="block text-xs font-bold text-[#17231C] uppercase tracking-wider mb-2">Link YouTube</label>
+                <input
+                  type="text"
+                  v-model="form.youtube_url"
+                  placeholder="https://www.youtube.com/@namachannel"
+                  class="w-full px-4 py-2.5 rounded-xl border border-[#E5EAE5] text-sm focus:outline-none focus:border-[#22C55E]"
+                />
+                <p v-if="form.errors.youtube_url" class="mt-1 text-xs text-red-600">{{ form.errors.youtube_url }}</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#17231C] uppercase tracking-wider mb-2">Link Instagram</label>
+                <input
+                  type="text"
+                  v-model="form.instagram_url"
+                  placeholder="https://www.instagram.com/namaakun"
+                  class="w-full px-4 py-2.5 rounded-xl border border-[#E5EAE5] text-sm focus:outline-none focus:border-[#22C55E]"
+                />
+                <p v-if="form.errors.instagram_url" class="mt-1 text-xs text-red-600">{{ form.errors.instagram_url }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2 border-t border-[#E5EAE5]/70">
             <div>
               <label class="block text-xs font-bold text-[#17231C] uppercase tracking-wider mb-2">Status Publikasi</label>
               <select

@@ -22,7 +22,7 @@ class HomeController extends Controller
 
         $programs = Program::where('status', 'published')
             ->orderBy('sort_order', 'asc')
-            ->get(['id', 'name', 'full_name', 'slug', 'code', 'short_description', 'location', 'commodities', 'logo']);
+            ->get();
 
         $featuredProducts = Product::where('status', 'published')
             ->where('is_featured', true)
