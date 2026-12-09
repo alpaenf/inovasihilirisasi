@@ -73,21 +73,27 @@ const submitHomeHero = () => {
 // ==========================================
 // 2. HOME: GALLERY FORM
 // ==========================================
+const galleryProgramOptions = [
+  'PM-UPUD',
+  'SINERGI',
+  'DORTEK',
+  'AJAKAN INDUSTRI',
+];
+
 const galleryForm = useForm({
   section_key: 'gallery',
-  items: JSON.parse(JSON.stringify(props.homeGallery || [])),
+  items: JSON.parse(JSON.stringify(props.homeGallery || [])).map((item, idx) => ({
+    id: item.id || `gal_${idx}_${Date.now()}`,
+    tag: item.tag === 'PMUPUD' ? 'PM-UPUD' : (item.tag || 'SINERGI'),
+    image: item.image || '',
+  })),
 });
 
 const addGalleryItem = () => {
   galleryForm.items.unshift({
     id: `gal_${Date.now()}`,
-    title: '',
-    category: 'Dokumentasi Lapangan',
     tag: 'SINERGI',
     image: '',
-    date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
-    location: 'LPPM UNSOED Purwokerto',
-    description: '',
   });
 };
 
@@ -98,10 +104,9 @@ const removeGalleryItem = (index) => {
 };
 
 const submitGallery = () => {
-  // Validate that all items have at least title, category, tag, and image
-  const missingImage = galleryForm.items.find(i => !i.image);
-  if (missingImage) {
-    alert(`Mohon unggah foto untuk item "${missingImage.title || 'Foto Baru'}" sebelum menyimpan.`);
+  const missingIndex = galleryForm.items.findIndex((i) => !i.image);
+  if (missingIndex !== -1) {
+    alert(`Mohon unggah foto untuk Dokumentasi #${missingIndex + 1} sebelum menyimpan.`);
     return;
   }
   galleryForm.put('/admin/pages/home', {
@@ -479,13 +484,12 @@ const submitOrganization = () => {
             </div>
 
             <!-- Grid of Gallery Items -->
-            <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               <div
                 v-for="(item, idx) in galleryForm.items"
                 :key="item.id || idx"
                 class="bg-white p-4 sm:p-5 rounded-2xl border border-[#E5EAE5] hover:border-[#22C55E]/40 shadow-xs transition-all relative flex flex-col justify-between space-y-4"
               >
-                <!-- Top Row: Photo Upload Box + Delete -->
                 <div class="space-y-4">
                   <div class="flex items-center justify-between gap-3">
                     <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#F7FAF7] text-[#14532D] border border-[#E5EAE5]">
@@ -507,7 +511,7 @@ const submitOrganization = () => {
                     <img
                       v-if="item.image"
                       :src="item.image"
-                      :alt="item.title || 'Foto Galeri'"
+                      :alt="item.tag ? `Foto Galeri ${item.tag}` : 'Foto Galeri'"
                       class="w-full h-full object-cover"
                     />
                     <div v-else class="flex flex-col items-center justify-center text-[#647067] p-4 text-center">
@@ -528,9 +532,9 @@ const submitOrganization = () => {
 
                   <!-- Upload Controls -->
                   <div class="flex items-center gap-2 flex-wrap">
-                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#14532D] text-white hover:bg-[#14532D]/90 transition-colors shadow-2xs min-h-[36px]">
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#14532D] text-white hover:bg-[#14532D]/90 transition-colors shadow-2xs min-h-[38px]">
                       <Upload class="w-3.5 h-3.5" />
-                      <span>{{ item.image ? 'Ganti Foto' : 'Pilih Foto Kegiatan' }}</span>
+                      <span>{{ item.image ? 'Ganti Foto' : 'Pilih Foto' }}</span>
                       <input
                         type="file"
                         accept="image/png,image/jpeg,image/webp,image/jpg"
@@ -543,84 +547,31 @@ const submitOrganization = () => {
                       v-if="item.image"
                       type="button"
                       @click="item.image = ''"
-                      class="px-3 py-2 rounded-xl text-xs font-bold text-rose-500 hover:bg-rose-50 transition-colors min-h-[36px]"
+                      class="px-3 py-2 rounded-xl text-xs font-bold text-rose-500 hover:bg-rose-50 transition-colors min-h-[38px]"
                     >
                       Hapus Foto
                     </button>
                   </div>
 
-                  <!-- Inputs for Gallery Item -->
-                  <div class="space-y-3 pt-1">
-                    <div>
-                      <label class="block text-[11px] font-bold text-[#17231C] uppercase tracking-wider mb-1">
-                        Judul Kegiatan / Dokumentasi
-                      </label>
-                      <input
-                        type="text"
-                        v-model="item.title"
-                        placeholder="Contoh: Uji Coba Lapangan Mesin Briket Biomassa"
-                        required
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAE5] text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#22C55E]"
-                      />
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div>
-                        <label class="block text-[11px] font-bold text-[#17231C] uppercase tracking-wider mb-1">
-                          Tag / Program
-                        </label>
-                        <select
-                          v-model="item.tag"
-                          class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAE5] text-xs font-bold text-[#14532D] bg-[#F7FAF7] focus:outline-none focus:border-[#22C55E]"
-                        >
-                          <option value="SINERGI">SINERGI</option>
-                          <option value="AJAKAN INDUSTRI">AJAKAN INDUSTRI</option>
-                          <option value="PMUPUD">PMUPUD</option>
-                          <option value="DORTEK">DORTEK</option>
-                          <option value="EXPO RISET">EXPO RISET</option>
-                          <option value="KOLABORASI">KOLABORASI</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label class="block text-[11px] font-bold text-[#17231C] uppercase tracking-wider mb-1">
-                          Kategori / Topik
-                        </label>
-                        <input
-                          type="text"
-                          v-model="item.category"
-                          placeholder="Uji Prototipe Mesin / Inkubasi"
-                          required
-                          class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAE5] text-xs sm:text-sm focus:outline-none focus:border-[#22C55E]"
-                        />
-                      </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div>
-                        <label class="block text-[11px] font-bold text-[#17231C] uppercase tracking-wider mb-1">
-                          Tanggal Kegiatan
-                        </label>
-                        <input
-                          type="text"
-                          v-model="item.date"
-                          placeholder="Contoh: 12 November 2026"
-                          class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAE5] text-xs focus:outline-none focus:border-[#22C55E]"
-                        />
-                      </div>
-
-                      <div>
-                        <label class="block text-[11px] font-bold text-[#17231C] uppercase tracking-wider mb-1">
-                          Lokasi Kegiatan
-                        </label>
-                        <input
-                          type="text"
-                          v-model="item.location"
-                          placeholder="Contoh: Pabrik Gula Banyumas"
-                          class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAE5] text-xs focus:outline-none focus:border-[#22C55E]"
-                        />
-                      </div>
-                    </div>
+                  <!-- Program Dropdown Only -->
+                  <div class="pt-1">
+                    <label class="block text-[11px] font-bold text-[#17231C] uppercase tracking-wider mb-1.5">
+                      Program
+                    </label>
+                    <select
+                      v-model="item.tag"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5EAE5] text-xs font-bold text-[#14532D] bg-[#F7FAF7] focus:outline-none focus:border-[#22C55E] min-h-[42px]"
+                    >
+                      <option v-for="prog in galleryProgramOptions" :key="prog" :value="prog">
+                        {{ prog }}
+                      </option>
+                      <option
+                        v-if="item.tag && !galleryProgramOptions.includes(item.tag)"
+                        :value="item.tag"
+                      >
+                        {{ item.tag }}
+                      </option>
+                    </select>
                   </div>
                 </div>
               </div>

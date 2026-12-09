@@ -44,7 +44,7 @@ class PageController extends Controller
                 'id' => 2,
                 'title' => 'Penerapan Teknologi Produksi MOcaf dan Pangan Pokok Alternatif',
                 'category' => 'Penerapan Teknologi',
-                'tag' => 'PMUPUD',
+                'tag' => 'PM-UPUD',
                 'image' => '/images/gallery/galeri-2.jpg',
                 'date' => '05 November 2026',
                 'location' => 'KWT Sinar Tani & UD Usaha Mandiri, Banjarnegara',
@@ -74,7 +74,7 @@ class PageController extends Controller
                 'id' => 5,
                 'title' => 'Pendampingan Branding & Manajemen Usaha Produk Pangan Lokal',
                 'category' => 'Pemberdayaan Usaha',
-                'tag' => 'PMUPUD',
+                'tag' => 'PM-UPUD',
                 'image' => '/images/gallery/galeri-5.jpg',
                 'date' => '08 Oktober 2026',
                 'location' => 'Sentra Olahan Pangan Banjarnegara',
@@ -499,15 +499,26 @@ class PageController extends Controller
 
             if ($section === 'gallery') {
                 $validated = $request->validate([
-                    'items' => ['required', 'array'],
-                    'items.*.title' => ['required', 'string', 'max:255'],
-                    'items.*.category' => ['required', 'string', 'max:100'],
+                    'items' => ['present', 'array'],
+                    'items.*.id' => ['nullable'],
                     'items.*.tag' => ['required', 'string', 'max:50'],
                     'items.*.image' => ['required', 'string'],
+                    'items.*.title' => ['nullable', 'string', 'max:255'],
+                    'items.*.category' => ['nullable', 'string', 'max:100'],
                     'items.*.date' => ['nullable', 'string', 'max:100'],
                     'items.*.location' => ['nullable', 'string', 'max:255'],
                     'items.*.description' => ['nullable', 'string'],
                 ]);
+
+                $items = array_values(array_map(function ($item, $index) {
+                    $tag = $item['tag'] === 'PMUPUD' ? 'PM-UPUD' : $item['tag'];
+
+                    return [
+                        'id' => $item['id'] ?? ('gal_' . ($index + 1) . '_' . time()),
+                        'tag' => $tag,
+                        'image' => $item['image'],
+                    ];
+                }, $validated['items'], array_keys($validated['items'])));
 
                 $pageContent = PageContent::firstOrNew([
                     'page_key' => 'home',
@@ -515,7 +526,7 @@ class PageController extends Controller
                 ]);
 
                 $pageContent->title = 'Galeri Kegiatan & Dokumentasi Riset';
-                $pageContent->metadata = ['items' => $validated['items']];
+                $pageContent->metadata = ['items' => $items];
                 $pageContent->save();
 
                 return back()->with('success', 'Galeri Kegiatan berhasil diperbarui.');

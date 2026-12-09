@@ -439,7 +439,7 @@ const jsonLd = {
             <!-- Foto Asli Tanpa Gelap/Gradient -->
             <img
               :src="item.image"
-              :alt="item.title || 'Foto Kegiatan'"
+              :alt="item.tag ? `Foto Kegiatan ${item.tag}` : 'Foto Kegiatan'"
               class="w-full h-full object-cover group-hover:scale-106 transition-transform duration-500 ease-out"
               loading="lazy"
             />
@@ -806,7 +806,7 @@ const jsonLd = {
         <div class="w-full max-h-[85vh] flex items-center justify-center overflow-hidden rounded-2xl shadow-2xl">
           <img
             :src="activeGalleryModal.image"
-            :alt="activeGalleryModal.title || 'Foto Kegiatan'"
+            :alt="activeGalleryModal.tag ? `Foto Kegiatan ${activeGalleryModal.tag}` : 'Foto Kegiatan'"
             class="max-h-[85vh] w-auto max-w-full object-contain rounded-2xl"
           />
         </div>

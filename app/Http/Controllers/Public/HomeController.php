@@ -60,7 +60,7 @@ class HomeController extends Controller
                 'id' => 2,
                 'title' => 'Penerapan Teknologi Produksi MOcaf dan Pangan Pokok Alternatif',
                 'category' => 'Penerapan Teknologi',
-                'tag' => 'PMUPUD',
+                'tag' => 'PM-UPUD',
                 'image' => '/images/gallery/galeri-2.jpg',
                 'date' => '05 November 2026',
                 'location' => 'KWT Sinar Tani & UD Usaha Mandiri, Banjarnegara',
@@ -90,7 +90,7 @@ class HomeController extends Controller
                 'id' => 5,
                 'title' => 'Pendampingan Branding & Manajemen Usaha Produk Pangan Lokal',
                 'category' => 'Pemberdayaan Usaha',
-                'tag' => 'PMUPUD',
+                'tag' => 'PM-UPUD',
                 'image' => '/images/gallery/galeri-5.jpg',
                 'date' => '08 Oktober 2026',
                 'location' => 'Sentra Olahan Pangan Banjarnegara',
@@ -162,6 +162,13 @@ class HomeController extends Controller
             'whatsapp' => $contactContent?->metadata['whatsapp'] ?? ($settings['contact_whatsapp'] ?? '+62 812-3456-7890'),
         ];
 
+        $galleryItems = array_map(function ($item) {
+            if (($item['tag'] ?? null) === 'PMUPUD') {
+                $item['tag'] = 'PM-UPUD';
+            }
+            return $item;
+        }, $galleryContent?->metadata['items'] ?? $defaultGallery);
+
         return Inertia::render('Public/Home', [
             'hero' => [
                 'eyebrow' => $heroContent?->metadata['eyebrow'] ?? 'UNIVERSITAS JENDERAL SOEDIRMAN',
@@ -174,7 +181,7 @@ class HomeController extends Controller
             'featuredProducts' => $featuredProducts,
             'featuredPartners' => $featuredPartners,
             'stats' => $stats,
-            'gallery' => $galleryContent?->metadata['items'] ?? $defaultGallery,
+            'gallery' => $galleryItems,
             'news' => $newsContent?->metadata['items'] ?? $defaultNews,
             'contact' => $contactData,
         ]);
