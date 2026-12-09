@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { useForm, Head } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
+import { compressImage } from '@/utils/compressImage';
 import {
   Save,
   Plus,
@@ -112,7 +113,7 @@ const getGalleryCountByTag = (tag) => {
 const addGalleryItem = () => {
   const defaultTag = selectedGalleryFilter.value !== 'all' ? selectedGalleryFilter.value : 'SINERGI';
   galleryForm.items.unshift({
-    id: `gal_${Date.now()}`,
+    id: `gal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     tag: defaultTag,
     image: '',
   });
@@ -235,10 +236,10 @@ const orgForm = useForm({
   students: JSON.parse(JSON.stringify(props.aboutOrg?.students || [])),
 });
 
-// Photo upload function with modern WebP compression
+// Photo upload function with client-side + server-side WebP compression
 const uploadPhotoForItem = async (event, item, folder = 'organization', photoField = 'photo') => {
-  const file = event.target.files?.[0];
-  if (!file) return;
+  const rawFile = event.target.files?.[0];
+  if (!rawFile) return;
 
   const tempId = item.id || `temp_${Math.random().toString(36).substr(2, 9)}`;
   if (!item.id) item.id = tempId;
@@ -246,8 +247,15 @@ const uploadPhotoForItem = async (event, item, folder = 'organization', photoFie
   uploadingStates.value[tempId] = true;
 
   try {
+    const maxDim = folder === 'gallery' || folder === 'news' ? 1400 : 900;
+    const fileToUpload = await compressImage(rawFile, {
+      maxWidth: maxDim,
+      maxHeight: maxDim,
+      quality: 0.84,
+    });
+
     const formData = new FormData();
-    formData.append('photo', file);
+    formData.append('photo', fileToUpload);
     formData.append('folder', folder);
 
     const xsrfCookie = document.cookie
@@ -264,11 +272,12 @@ const uploadPhotoForItem = async (event, item, folder = 'organization', photoFie
       },
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (res.ok && data.url) {
       item[photoField] = data.url;
     } else {
-      alert(data.message || 'Gagal mengunggah foto.');
+      const detail = data.errors?.photo?.[0] || data.message || `Gagal mengunggah foto (HTTP ${res.status}).`;
+      alert(detail);
     }
   } catch (err) {
     alert('Terjadi kesalahan saat mengunggah foto: ' + err.message);

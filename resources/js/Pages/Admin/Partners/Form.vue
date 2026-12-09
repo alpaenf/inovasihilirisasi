@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useForm, Head, Link } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
+import { compressImage } from '@/utils/compressImage';
 import { ArrowLeft, Save, Upload, Building2 } from 'lucide-vue-next';
 
 const props = defineProps({
@@ -28,11 +29,12 @@ const form = useForm({
   logo: null,
 });
 
-const handleLogoChange = (e) => {
+const handleLogoChange = async (e) => {
   const file = e.target.files[0];
   if (file) {
-    form.logo = file;
-    logoPreview.value = URL.createObjectURL(file);
+    const compressed = await compressImage(file, { maxWidth: 1000, maxHeight: 1000, quality: 0.85 });
+    form.logo = compressed;
+    logoPreview.value = URL.createObjectURL(compressed);
   }
 };
 
